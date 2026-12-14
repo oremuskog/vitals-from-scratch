@@ -1,0 +1,1 @@
+CREATE DATABASE vitals_test OWNER vitals;
