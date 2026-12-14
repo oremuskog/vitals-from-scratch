@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable, Logger, OnApplicationShutdown, OnModuleInit } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, QueryFailedError } from 'typeorm';
+import { CommandsService } from '../commands/commands.service.js';
 import { MeasurementsService } from '../measurements/measurements.service.js';
 import { InvalidMessageError } from '../mqtt/invalid-message.error.js';
 import { MqttConnection } from '../mqtt/mqtt.connection.js';
@@ -22,6 +23,7 @@ export class MqttIngestionService implements OnModuleInit, OnApplicationShutdown
   constructor(
     private readonly mqtt: MqttConnection,
     private readonly measurements: MeasurementsService,
+    private readonly commands: CommandsService,
     @InjectDataSource() private readonly dataSource: DataSource,
   ) {}
 
@@ -56,6 +58,9 @@ export class MqttIngestionService implements OnModuleInit, OnApplicationShutdown
     switch (parsed.kind) {
       case 'vitals':
         await this.measurements.ingest(parseVitalsMessage(parsed.deviceId, payload));
+        return;
+      case 'commandAck':
+        await this.commands.handleAck(parsed.deviceId, payload);
         return;
       default:
         throw new InvalidMessageError(`Topic non géré : ${topic}`);

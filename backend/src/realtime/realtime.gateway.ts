@@ -26,6 +26,11 @@ export class RealtimeGateway implements OnGatewayConnection {
     this.server.emit('alert.created', event);
   }
 
+  @OnEvent('command.updated')
+  onCommandUpdated(event: EventEnvelope) {
+    this.server.emit('command.updated', event);
+  }
+
   @OnEvent('alert.acknowledged')
   onAlertAcknowledged(event: EventEnvelope) {
     this.server.emit('alert.acknowledged', event);
