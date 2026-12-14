@@ -1,4 +1,4 @@
-export type VitalSign = 'SPO2' | 'TEMPERATURE';
+export type VitalSign = 'SPO2' | 'TEMPERATURE' | 'HEART_RATE';
 export type Severity = 'WARNING' | 'CRITICAL';
 
 export interface Alert {
@@ -80,4 +80,5 @@ export const COMMAND_STATUS_LABELS: Record<CommandStatus, string> = {
 export const SIGN_LABELS: Record<VitalSign, string> = {
   SPO2: 'SpO₂',
   TEMPERATURE: 'Temp.',
+  HEART_RATE: 'FC',
 };

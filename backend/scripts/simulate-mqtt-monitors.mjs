@@ -25,8 +25,8 @@ const arg = (name) => process.argv.includes(name);
 const offlineIndex = process.argv.indexOf('--offline');
 const OFFLINE_SECONDS = offlineIndex > -1 ? Number(process.argv[offlineIndex + 1] ?? 10) : 0;
 
-const NORMAL = { SPO2: [97, 1.2], TEMPERATURE: [36.9, 0.3] };
-const ABNORMAL = { SPO2: [86, 89, 92], TEMPERATURE: [39.8, 40.5, 34.6] };
+const NORMAL = { SPO2: [97, 1.2], TEMPERATURE: [36.9, 0.3], HEART_RATE: [75, 10] };
+const ABNORMAL = { SPO2: [86, 89, 92], TEMPERATURE: [39.8, 40.5, 34.6], HEART_RATE: [35, 45, 135] };
 const ABNORMAL_RATE = 0.01;
 
 const gaussian = () => Math.sqrt(-2 * Math.log(Math.random() || 1e-9)) * Math.cos(2 * Math.PI * Math.random());
@@ -53,8 +53,10 @@ function startMonitor(index) {
       measurementId: `${deviceId}-${bootId}-${String(++seq).padStart(6, '0')}`,
       patientId,
       sign,
-      value: sign === 'SPO2' ? Math.min(100, Math.round(raw)) : round(raw, 1),
-      measuredAt: new Date().toISOString(),
+      // value: sign === 'SPO2' ? Math.min(100, Math.round(raw)) : round(raw, 1),
+      // measuredAt: new Date().toISOString(),
+      value: sign === 'TEMPERATURE' ? round(raw, 1) : Math.min(sign === 'SPO2' ?
+      100 : 250, Math.round(raw)),
     };
   };
 
@@ -71,6 +73,7 @@ function startMonitor(index) {
   const tick = () => {
     publish(measure('SPO2'));
     publish(measure('TEMPERATURE'));
+    publish(measure('HEART_RATE'));
     if (arg('--duplicates') && lastPayload && Math.random() < 0.1) {
       client.publish(`monitors/${deviceId}/vitals`, JSON.stringify(lastPayload), { qos: 1 });
       console.log(`↻ ${deviceId} renvoie ${lastPayload.measurementId} (doublon volontaire)`);

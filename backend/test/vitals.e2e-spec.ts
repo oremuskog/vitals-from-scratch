@@ -181,6 +181,17 @@ describe('Flux MQTT (e2e)', () => {
     await acknowledged;
   });
 
+  it('stocke la fréquence cardiaque et alerte en cas de tachycardie', async () => {
+    const created = new Promise<{ data: { severity: string; sign: string } }>((resolve) =>
+      socket.on('alert.created', (e) => e.data.patientId === 'PAT-HR' && resolve(e)),
+    );
+    await device.publishAsync('monitors/MON-T1/vitals', vitals('T1-HR', { patientId: 'PAT-HR', sign: 'HEART_RATE', value: 150 }), { qos: 1 });
+
+    const alert = await created;
+    expect(alert.data).toMatchObject({ sign: 'HEART_RATE', severity: 'CRITICAL' });
+    expect(await countByKey('T1-HR')).toBe(1);
+  });
+
   it('envoie une commande au moniteur et suit son accusé', async () => {
     await device.subscribeAsync('monitors/MON-T1/commands', { qos: 1 });
     const commandReceived = new Promise<{ commandId: string; type: string; params: { seconds: number } }>((resolve) =>

@@ -16,7 +16,7 @@ import { VitalsService } from './vitals.service';
 export class App {
   protected readonly vitals = inject(VitalsService);
   protected readonly sound = inject(AlarmSoundService);
-  protected readonly signs: VitalSign[] = ['SPO2', 'TEMPERATURE'];
+  protected readonly signs: VitalSign[] = ['SPO2', 'TEMPERATURE', 'HEART_RATE'];
   protected readonly labels = SIGN_LABELS;
   protected readonly statusLabels = COMMAND_STATUS_LABELS;
   protected readonly intervals = [1, 2, 5, 10, 30];

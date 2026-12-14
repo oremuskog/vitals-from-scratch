@@ -24,6 +24,7 @@ interface Threshold {
 export const THRESHOLDS: Record<VitalSign, Threshold> = {
   [VitalSign.SPO2]: { criticalBelow: 90, warningBelow: 94 },
   [VitalSign.TEMPERATURE]: { criticalBelow: 35, criticalAbove: 39.5, warningAbove: 38 },
+  [VitalSign.HEART_RATE]: { criticalBelow: 40, criticalAbove: 140, warningBelow: 50, warningAbove: 120 },
 };
 
 /** Fonction pure : facile à tester, aucune dépendance à la base ou au framework. */
