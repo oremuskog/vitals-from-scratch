@@ -1,0 +1,25 @@
+main { max-width: 1000px; margin: 0 auto; padding: 16px; font-family: system-ui, Arial, sans-serif; color: #1b2a41; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 16px; margin: 24px 0 10px; display: flex; gap: 10px; align-items: center; }
+.status { font-size: 13px; padding: 4px 10px; border-radius: 999px; background: #eee; color: #666; }
+.status.on { background: #e3f6e8; color: #1a7f37; }
+.crit { font-size: 12px; background: #d62828; color: #fff; padding: 2px 8px; border-radius: 999px; }
+.alerts { display: grid; gap: 10px; }
+.empty, .muted { color: #8a93a3; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { border-bottom: 1px solid #e3e7ee; padding: 8px; text-align: left; vertical-align: top; }
+th { background: #f4f6fa; font-weight: 600; }
+.actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+button { border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+button.secondary { background: #e8edf5; color: #1b2a41; }
+.sound { font-size: 13px; padding: 4px 10px; border-radius: 999px; }
+.sound.off { background: #d62828; color: #fff; font-weight: 600; }
+.sound.on { background: #e3f6e8; color: #1a7f37; }
+.sound.paused { background: #fff3d6; color: #8a5a00; }
+.value { font-size: 18px; font-weight: 600; }
+.device .controls { display: flex; gap: 8px; align-items: center; margin: 4px 0; flex-wrap: wrap; font-size: 13px; }
+.cmd { color: #667; }
+.cmd[data-status='ACKNOWLEDGED'] { color: #1a7f37; }
+.cmd[data-status='REJECTED'] { color: #d62828; }
+.error { color: #d62828; background: #fff4f4; padding: 6px 10px; border-radius: 6px; }

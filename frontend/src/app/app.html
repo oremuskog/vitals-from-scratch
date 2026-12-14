@@ -1,0 +1,97 @@
+<main>
+  <header class="top">
+    <h1>Surveillance des patients</h1>
+    <div class="actions">
+      @if (!sound.enabled()) {
+        <button type="button" class="sound off" (click)="sound.enable()">🔇 Activer le son des alarmes</button>
+      } @else if (sound.silenced()) {
+        <span class="sound paused">🔕 Son en pause jusqu'à {{ sound.silencedUntil() | date: 'HH:mm' }}</span>
+      } @else {
+        <span class="sound on">🔔 Son activé</span>
+        @if (vitals.alerts().length > 0) {
+          <button type="button" class="secondary" (click)="sound.silence(2)">Pause 2 min</button>
+        }
+      }
+      <span class="status" [class.on]="vitals.connected()">
+        {{ vitals.connected() ? 'Temps réel connecté' : 'Hors-ligne — reconnexion…' }}
+      </span>
+    </div>
+  </header>
+
+  <section>
+    <h2>
+      Alarmes en cours ({{ vitals.alerts().length }})
+      @if (vitals.criticalCount() > 0) {
+        <span class="crit">{{ vitals.criticalCount() }} critique(s)</span>
+      }
+    </h2>
+    <div class="alerts">
+      @for (alert of vitals.alerts(); track alert.id) {
+        <app-alert-card [alert]="alert" (acknowledge)="onAcknowledge($event)" />
+      } @empty {
+        <p class="empty">Aucune alarme en cours.</p>
+      }
+    </div>
+  </section>
+
+  <section>
+    <h2>Patients et moniteurs</h2>
+    @if (vitals.commandError(); as error) {
+      <p class="error" role="alert">{{ error }}</p>
+    }
+    <table>
+      <thead>
+        <tr>
+          <th>Patient</th>
+          @for (sign of signs; track sign) {
+            <th>{{ labels[sign] }}</th>
+          }
+          <th>Moniteur</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (patientId of vitals.patientIds(); track patientId) {
+          @let deviceId = vitals.deviceByPatient()[patientId];
+          @let command = vitals.commands()[deviceId];
+          <tr>
+            <td><strong>{{ patientId }}</strong></td>
+            @for (sign of signs; track sign) {
+              @let m = vitals.latest()[patientId][sign];
+              <td>
+                @if (m) {
+                  <span class="value">{{ m.value | number: sign === 'TEMPERATURE' ? '1.1-1' : '1.0-0' }}</span> <small>{{ m.unit }}</small>
+                  <br /><small class="muted">{{ m.measuredAt | date: 'HH:mm:ss' }}</small>
+                } @else {
+                  <span class="muted">—</span>
+                }
+              </td>
+            }
+            <td class="device">
+              <div><strong>{{ deviceId }}</strong></div>
+              <div class="controls">
+                <button type="button" class="secondary" (click)="vitals.sendCommand(deviceId, 'MEASURE_NOW')">Mesurer maintenant</button>
+                <label>
+                  Période
+                  <select (change)="onIntervalChange(deviceId, $event)" aria-label="Période d'envoi des mesures">
+                    <option value="">—</option>
+                    @for (s of intervals; track s) {
+                      <option [value]="s">{{ s }} s</option>
+                    }
+                  </select>
+                </label>
+              </div>
+              @if (command) {
+                <small class="cmd" [attr.data-status]="command.status">
+                  {{ command.type === 'MEASURE_NOW' ? 'Mesure immédiate' : 'Période ' + command.params.seconds + ' s' }} :
+                  {{ statusLabels[command.status] }}{{ command.reason ? ' (' + command.reason + ')' : '' }}
+                </small>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td [attr.colspan]="signs.length + 2" class="empty">En attente de mesures…</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</main>
